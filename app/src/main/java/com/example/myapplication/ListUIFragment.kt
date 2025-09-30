@@ -33,8 +33,10 @@ class ListUiFragment : Fragment() {
         binding.petRecyclerView.layoutManager = LinearLayoutManager(requireContext())
 
         // Add sample data
-        petEntries.add(PetEntry("Lost Dog", "2024-06-01", "123 Main St"))
-        petEntries.add(PetEntry("Found Cat", "2024-06-02", "456 Oak Ave"))
+        if (petEntries.isEmpty()) {
+            petEntries.add(PetEntry("Lost Dog", "2024-06-01", "123 Main St"))
+            petEntries.add(PetEntry("Found Cat", "2024-06-02", "456 Oak Ave"))
+        }
         petAdapter.notifyDataSetChanged()
     }
 

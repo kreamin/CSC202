@@ -2,16 +2,17 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.example.myapplication.PetEntry
-import com.example.myapplication.databinding.ListUiBinding
+import com.example.myapplication.databinding.PetEntryItemBinding
 
 class PetEntryAdapter(private val entries: List<PetEntry>) :
     RecyclerView.Adapter<PetEntryAdapter.PetEntryViewHolder>() {
 
-    inner class PetEntryViewHolder(val binding: ListUiBinding) :
+    inner class PetEntryViewHolder(val binding: PetEntryItemBinding) :
         RecyclerView.ViewHolder(binding.root)
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PetEntryViewHolder {
-        val binding = ListUiBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        val binding =
+            PetEntryItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
         return PetEntryViewHolder(binding)
     }
 
