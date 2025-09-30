@@ -1,39 +1,26 @@
-package com.example.myapplication
-
 import android.view.LayoutInflater
 import android.view.ViewGroup
-import androidx.recyclerview.widget.DiffUtil
-import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.example.myapplication.databinding.PetEntryItemBinding
+import com.example.myapplication.PetEntry
+import com.example.myapplication.databinding.ListUiBinding
 
-class PetEntryAdapter(
-    private val onItemClick: (PetEntry) -> Unit
-) : ListAdapter<PetEntry, PetEntryAdapter.PetViewHolder>(DIFF_CALLBACK) {
+class PetEntryAdapter(private val entries: List<PetEntry>) :
+    RecyclerView.Adapter<PetEntryAdapter.PetEntryViewHolder>() {
 
-    companion object {
-        private val DIFF_CALLBACK = object : DiffUtil.ItemCallback<PetEntry>() {
-            override fun areItemsTheSame(oldItem: PetEntry, newItem: PetEntry): Boolean =
-                oldItem.id == newItem.id
+    inner class PetEntryViewHolder(val binding: ListUiBinding) :
+        RecyclerView.ViewHolder(binding.root)
 
-            override fun areContentsTheSame(oldItem: PetEntry, newItem: PetEntry): Boolean =
-                oldItem == newItem
-        }
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PetEntryViewHolder {
+        val binding = ListUiBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        return PetEntryViewHolder(binding)
     }
 
-    class PetViewHolder(val binding: PetEntryItemBinding) : RecyclerView.ViewHolder(binding.root)
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PetViewHolder {
-        val binding =
-            PetEntryItemBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-        return PetViewHolder(binding)
+    override fun onBindViewHolder(holder: PetEntryViewHolder, position: Int) {
+        val entry = entries[position]
+        holder.binding.titleText.text = entry.title
+        holder.binding.dateText.text = entry.date
+        holder.binding.addressText.text = entry.address
     }
 
-    override fun onBindViewHolder(holder: PetViewHolder, position: Int) {
-        val petEntry = getItem(position)
-        holder.binding.titleText.text = petEntry.title
-        holder.binding.dateText.text = petEntry.date
-        holder.binding.addressText.text = petEntry.address
-        holder.itemView.setOnClickListener { onItemClick(petEntry) }
-    }
+    override fun getItemCount() = entries.size
 }

@@ -1,22 +1,21 @@
 package com.example.myapplication
 
+import PetEntryAdapter
 import android.os.Bundle
+import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.fragment.app.Fragment
-import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.myapplication.databinding.ListUiBinding
-import kotlinx.coroutines.launch
 
 class ListUiFragment : Fragment() {
+
     private var _binding: ListUiBinding? = null
     private val binding get() = _binding!!
 
     private lateinit var petAdapter: PetEntryAdapter
-    private lateinit var db: AppDatabase
-    private lateinit var petEntryDao: PetEntryDao
+    private val petEntries = mutableListOf<PetEntry>()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -28,35 +27,15 @@ class ListUiFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        val db = DatabaseProvider.getDatabase(requireContext())
-        petEntryDao = db.petEntryDao()
 
-        petAdapter = PetEntryAdapter { petEntry ->
-            val fragment = NewPetEntryFragment()
-            val args = Bundle()
-            args.putLong("petEntryId", petEntry.id.toLong())
-            fragment.arguments = args
-            requireActivity().supportFragmentManager.beginTransaction()
-                .replace((view.parent as ViewGroup).id, fragment)
-                .addToBackStack(null)
-                .commit()
-        }
+        petAdapter = PetEntryAdapter(petEntries)
         binding.petRecyclerView.adapter = petAdapter
         binding.petRecyclerView.layoutManager = LinearLayoutManager(requireContext())
 
-        loadPetEntries()
-    }
-
-    private fun loadPetEntries() {
-        viewLifecycleOwner.lifecycleScope.launch {
-            val entries = petEntryDao.getAll()
-            petAdapter.submitList(entries)
-        }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        loadPetEntries()
+        // Add sample data
+        petEntries.add(PetEntry("Lost Dog", "2024-06-01", "123 Main St"))
+        petEntries.add(PetEntry("Found Cat", "2024-06-02", "456 Oak Ave"))
+        petAdapter.notifyDataSetChanged()
     }
 
     override fun onDestroyView() {

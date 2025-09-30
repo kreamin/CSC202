@@ -11,23 +11,20 @@
         android:label="@string/first_fragment_label"
         tools:layout="@layout/list_ui">
         <action
-            android:id="@+id/action_ListUiFragment_to_newPetEntryFragment"
-            app:destination="@id/newPetEntryFragment" />
+            android:id="@+id/action_FirstFragment_to_SecondFragment"
+            app:destination="@id/SecondFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/SecondFragment"
+        android:name="com.example.myapplication.SecondFragment"
+        android:label="@string/second_fragment_label"
+        tools:layout="@layout/item_ui">
         <action
-            android:id="@+id/action_ListUiFragment_to_helpFragment"
-            app:destination="@id/helpFragment" />
+            android:id="@+id/action_SecondFragment_to_FirstFragment"
+            app:destination="@id/ListUiFragment" />
     </fragment>
     <fragment
         android:id="@+id/newPetEntryFragment"
         android:name="com.example.myapplication.NewPetEntryFragment"
-        android:label="Add New Entry">
-        <action
-            android:id="@+id/action_newPetEntryFragment_to_ListUiFragment"
-            app:destination="@id/ListUiFragment" />
-    </fragment>
-    <fragment
-        android:id="@+id/helpFragment"
-        android:name="com.example.myapplication.HelpFragment"
-        android:label="Help"
-        tools:layout="@layout/fragment_help" />
+        android:label="NewPetEntryFragment" />
 </navigation>
