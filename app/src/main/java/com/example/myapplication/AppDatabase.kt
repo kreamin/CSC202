@@ -1,9 +1,9 @@
 package com.example.myapplication
 
+import android.content.Context
 import androidx.room.Database
-import androidx.room.RoomDatabase
 import androidx.room.Room
-import android.content.Context // Added import for Context
+import androidx.room.RoomDatabase
 
 @Database(entities = [PetEntry::class], version = 2)
 abstract class AppDatabase : RoomDatabase() {

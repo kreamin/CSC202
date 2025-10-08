@@ -1,7 +1,6 @@
 package com.example.myapplication
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.app.DatePickerDialog
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -10,27 +9,27 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
+import android.widget.ImageView
 import android.widget.Toast
-import androidx.annotation.RequiresPermission
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.RequiresPermission
 import androidx.core.app.ActivityCompat
 import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.example.myapplication.databinding.ItemUiBinding
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
+import kotlinx.coroutines.launch
 import java.io.File
 import java.util.Calendar
-import kotlinx.coroutines.launch
-import androidx.lifecycle.lifecycleScope
-import android.widget.ImageView
-import android.view.MenuItem
 
 class NewPetEntryFragment : Fragment() {
     private var _binding: ItemUiBinding? = null
@@ -81,7 +80,6 @@ class NewPetEntryFragment : Fragment() {
         val petEntryId = arguments?.getLong("petEntryId", -1L) ?: -1L
         var loadedEntry: PetEntry? = null
         if (petEntryId != -1L) {
-            // View/Edit mode: load entry and show delete button
             binding.buttonDelete.visibility = View.VISIBLE
             binding.btnShare.text = "Update"
             val db = DatabaseProvider.getDatabase(requireContext())
@@ -120,7 +118,6 @@ class NewPetEntryFragment : Fragment() {
                 }
             }
         } else {
-            // New entry mode: hide delete button
             binding.buttonDelete.visibility = View.GONE
             binding.btnShare.text = "Share"
         }
@@ -139,7 +136,6 @@ class NewPetEntryFragment : Fragment() {
             val db = DatabaseProvider.getDatabase(requireContext())
             viewLifecycleOwner.lifecycleScope.launch {
                 if (petEntryId != -1L && loadedEntry != null) {
-                    // Update existing entry
                     val updatedEntry = loadedEntry!!.copy(
                         title = title,
                         date = date,
@@ -153,7 +149,6 @@ class NewPetEntryFragment : Fragment() {
                     )
                     db.petEntryDao().update(updatedEntry)
                 } else {
-                    // Insert new entry
                     val newPetEntry = PetEntry(
                         title = title,
                         date = date,
@@ -307,7 +302,6 @@ class NewPetEntryFragment : Fragment() {
     }
 }
 
-// DialogFragment for zooming image
 class ZoomImageDialogFragment : androidx.fragment.app.DialogFragment() {
     override fun onCreateView(
         inflater: LayoutInflater,

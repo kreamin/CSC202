@@ -1,18 +1,14 @@
 package com.example.myapplication
 
-import com.example.myapplication.AppDatabase
-import com.example.myapplication.PetEntryAdapter
-import com.example.myapplication.PetEntryDao
 import android.os.Bundle
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.myapplication.databinding.ListUiBinding
-import androidx.room.Room
 import kotlinx.coroutines.launch
-import androidx.lifecycle.lifecycleScope
 
 class ListUiFragment : Fragment() {
     private var _binding: ListUiBinding? = null
@@ -36,7 +32,6 @@ class ListUiFragment : Fragment() {
         petEntryDao = db.petEntryDao()
 
         petAdapter = PetEntryAdapter { petEntry ->
-            // Open NewPetEntryFragment in view/edit mode with entry ID
             val fragment = NewPetEntryFragment()
             val args = Bundle()
             args.putLong("petEntryId", petEntry.id.toLong())
@@ -49,12 +44,10 @@ class ListUiFragment : Fragment() {
         binding.petRecyclerView.adapter = petAdapter
         binding.petRecyclerView.layoutManager = LinearLayoutManager(requireContext())
 
-        // Load data from database
         loadPetEntries()
     }
 
     private fun loadPetEntries() {
-        // Use coroutine to fetch data from Room
         viewLifecycleOwner.lifecycleScope.launch {
             val entries = petEntryDao.getAll()
             petAdapter.submitList(entries)

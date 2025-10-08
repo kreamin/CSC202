@@ -1,14 +1,14 @@
 package com.example.myapplication
 
 import android.os.Bundle
+import android.view.Menu
+import android.view.MenuItem
 import androidx.appcompat.app.AppCompatActivity
+import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.navigateUp
 import androidx.navigation.ui.setupActionBarWithNavController
-import android.view.Menu
-import android.view.MenuItem
 import com.example.myapplication.databinding.ActivityMainBinding
-import androidx.navigation.fragment.NavHostFragment
 
 class MainActivity : AppCompatActivity() {
 
@@ -35,7 +35,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        // Inflate the menu; this adds items to the action bar if it is present.
         menuInflater.inflate(R.menu.menu_main, menu)
         return true
     }
@@ -46,7 +45,6 @@ class MainActivity : AppCompatActivity() {
         return when (item.itemId) {
             R.id.action_new -> {
                 if (isOnNewPetEntry) {
-                    // Pop to list, then post navigation to new entry
                     navController.popBackStack(R.id.ListUiFragment, false)
                     binding.root.post {
                         navController.navigate(R.id.action_ListUiFragment_to_newPetEntryFragment)
