@@ -17,7 +17,7 @@
     <fragment
         android:id="@+id/newPetEntryFragment"
         android:name="com.example.myapplication.NewPetEntryFragment"
-        android:label="NewPetEntryFragment">
+        android:label="Add New Entry">
         <action
             android:id="@+id/action_newPetEntryFragment_to_ListUiFragment"
             app:destination="@id/ListUiFragment" />

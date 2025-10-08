@@ -34,6 +34,12 @@
             android:text="Pet Details"
             android:textStyle="bold" />
 
+        <!-- Species selection -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Species" />
+
         <Spinner
             android:id="@+id/spinnerSpecies"
             android:layout_width="match_parent"
@@ -110,12 +116,14 @@
             android:layout_height="wrap_content"
             android:text="Share" />
 
-        <!-- Save button (optional, or save on exit) -->
         <Button
-            android:id="@+id/btnSave"
+            android:id="@+id/buttonDelete"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Save" />
+            android:layout_marginTop="16dp"
+            android:text="Delete"
+            android:visibility="gone" />
+
 
     </LinearLayout>
 </ScrollView>

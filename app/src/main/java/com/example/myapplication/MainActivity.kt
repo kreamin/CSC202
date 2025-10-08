@@ -1,6 +1,6 @@
 package com.example.myapplication
 
-import PetEntryAdapter
+import com.example.myapplication.PetEntryAdapter
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.navigation.ui.AppBarConfiguration
@@ -10,12 +10,6 @@ import android.view.Menu
 import android.view.MenuItem
 import com.example.myapplication.databinding.ActivityMainBinding
 import androidx.navigation.fragment.NavHostFragment
-
-data class PetEntry(
-    val title: String,
-    val date: String,
-    val address: String
-)
 
 class MainActivity : AppCompatActivity() {
 
