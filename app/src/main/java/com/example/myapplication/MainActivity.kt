@@ -1,6 +1,5 @@
 package com.example.myapplication
 
-import com.example.myapplication.PetEntryAdapter
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.navigation.ui.AppBarConfiguration
@@ -47,7 +46,11 @@ class MainActivity : AppCompatActivity() {
         return when (item.itemId) {
             R.id.action_new -> {
                 if (isOnNewPetEntry) {
+                    // Pop to list, then post navigation to new entry
                     navController.popBackStack(R.id.ListUiFragment, false)
+                    binding.root.post {
+                        navController.navigate(R.id.action_ListUiFragment_to_newPetEntryFragment)
+                    }
                 } else {
                     navController.navigate(R.id.action_ListUiFragment_to_newPetEntryFragment)
                 }
@@ -55,7 +58,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             R.id.action_help -> {
-                // TODO: Show help dialog
+                navController.navigate(R.id.action_ListUiFragment_to_helpFragment)
                 true
             }
 

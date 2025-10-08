@@ -13,6 +13,9 @@
         <action
             android:id="@+id/action_ListUiFragment_to_newPetEntryFragment"
             app:destination="@id/newPetEntryFragment" />
+        <action
+            android:id="@+id/action_ListUiFragment_to_helpFragment"
+            app:destination="@id/helpFragment" />
     </fragment>
     <fragment
         android:id="@+id/newPetEntryFragment"
@@ -22,4 +25,9 @@
             android:id="@+id/action_newPetEntryFragment_to_ListUiFragment"
             app:destination="@id/ListUiFragment" />
     </fragment>
+    <fragment
+        android:id="@+id/helpFragment"
+        android:name="com.example.myapplication.HelpFragment"
+        android:label="Help"
+        tools:layout="@layout/fragment_help" />
 </navigation>

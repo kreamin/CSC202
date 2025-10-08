@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Insert
 import androidx.room.Delete
+import androidx.room.Update
 
 @Dao
 interface PetEntryDao {
@@ -15,6 +16,9 @@ interface PetEntryDao {
 
     @Delete
     suspend fun delete(entry: PetEntry)
+
+    @Update
+    suspend fun update(entry: PetEntry)
 
     @Query("SELECT * FROM pet_entries WHERE id = :id LIMIT 1")
     suspend fun getById(id: Long): PetEntry?

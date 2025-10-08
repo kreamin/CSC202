@@ -1,11 +1,10 @@
 package com.example.myapplication
 
 import android.Manifest
-import android.R
+import android.annotation.SuppressLint
 import android.app.DatePickerDialog
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.location.Location
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -14,24 +13,24 @@ import android.view.MenuInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
-import android.widget.Spinner
-import android.widget.SpinnerAdapter
 import android.widget.Toast
 import androidx.annotation.RequiresPermission
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.app.ActivityCompat
+import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
-import androidx.graphics.shapes.RoundedPolygon
 import com.example.myapplication.databinding.ItemUiBinding
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
+import java.io.File
 import java.util.Calendar
-import androidx.room.Room
-import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import androidx.lifecycle.lifecycleScope
+import android.widget.ImageView
+import android.view.MenuItem
 
 class NewPetEntryFragment : Fragment() {
     private var _binding: ItemUiBinding? = null
@@ -40,6 +39,18 @@ class NewPetEntryFragment : Fragment() {
     private var latitude: Double? = null
     private var longitude: Double? = null
     private val LOCATION_PERMISSION_REQUEST = 1001
+    private var photoUri: Uri? = null
+    private lateinit var takePictureLauncher: androidx.activity.result.ActivityResultLauncher<Uri>
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        takePictureLauncher =
+            registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
+                if (success && photoUri != null) {
+                    binding.imagePet.setImageURI(photoUri)
+                }
+            }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -51,6 +62,7 @@ class NewPetEntryFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        setHasOptionsMenu(true)
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(requireActivity())
 
         val speciesOptions = arrayOf("Dog", "Cat", "Bird", "Other")
@@ -67,12 +79,15 @@ class NewPetEntryFragment : Fragment() {
         binding.spinnerStatus.adapter = statusAdapter
 
         val petEntryId = arguments?.getLong("petEntryId", -1L) ?: -1L
+        var loadedEntry: PetEntry? = null
         if (petEntryId != -1L) {
             // View/Edit mode: load entry and show delete button
             binding.buttonDelete.visibility = View.VISIBLE
+            binding.btnShare.text = "Update"
             val db = DatabaseProvider.getDatabase(requireContext())
             viewLifecycleOwner.lifecycleScope.launch {
                 val entry = db.petEntryDao().getById(petEntryId)
+                loadedEntry = entry
                 entry?.let {
                     binding.editTitle.setText(it.title)
                     binding.editAddress.setText(it.address)
@@ -86,14 +101,16 @@ class NewPetEntryFragment : Fragment() {
                         statusOptions.indexOf(it.status).coerceAtLeast(0)
                     )
                     binding.textGpsLocation.text = it.GPSLocation
-
                     val gpsRegex = Regex("(-?\\d+\\.\\d+),\\s*(-?\\d+\\.\\d+)")
                     val match = gpsRegex.find(it.GPSLocation)
                     if (match != null && match.groupValues.size == 3) {
                         latitude = match.groupValues[1].toDoubleOrNull()
                         longitude = match.groupValues[2].toDoubleOrNull()
                     }
-                    // TODO: Load image if needed
+                    if (!it.imageUri.isNullOrEmpty()) {
+                        photoUri = Uri.parse(it.imageUri)
+                        binding.imagePet.setImageURI(photoUri)
+                    }
                 }
             }
             binding.buttonDelete.setOnClickListener {
@@ -105,6 +122,7 @@ class NewPetEntryFragment : Fragment() {
         } else {
             // New entry mode: hide delete button
             binding.buttonDelete.visibility = View.GONE
+            binding.btnShare.text = "Share"
         }
 
         binding.btnShare.setOnClickListener {
@@ -116,35 +134,41 @@ class NewPetEntryFragment : Fragment() {
             val colour = binding.editColour.text.toString()
             val status = binding.spinnerStatus.selectedItem?.toString() ?: ""
             val gpsLocation = binding.textGpsLocation.text.toString()
-            val imageURI = binding.imagePet.drawable.toString()
-
-            val newPetEntry = PetEntry(
-                title = title,
-                date = date,
-                address = address,
-                species = species,
-                breed = breed,
-                colorMarkings = colour,
-                status = status,
-                GPSLocation = gpsLocation,
-                imageUri = imageURI
-            )
-
-            PetRepository.petEntries.add(newPetEntry)
+            val imageURI = photoUri?.toString() ?: ""
 
             val db = DatabaseProvider.getDatabase(requireContext())
             viewLifecycleOwner.lifecycleScope.launch {
-                db.petEntryDao().insert(newPetEntry)
+                if (petEntryId != -1L && loadedEntry != null) {
+                    // Update existing entry
+                    val updatedEntry = loadedEntry!!.copy(
+                        title = title,
+                        date = date,
+                        address = address,
+                        species = species,
+                        breed = breed,
+                        colorMarkings = colour,
+                        status = status,
+                        GPSLocation = gpsLocation,
+                        imageUri = imageURI
+                    )
+                    db.petEntryDao().update(updatedEntry)
+                } else {
+                    // Insert new entry
+                    val newPetEntry = PetEntry(
+                        title = title,
+                        date = date,
+                        address = address,
+                        species = species,
+                        breed = breed,
+                        colorMarkings = colour,
+                        status = status,
+                        GPSLocation = gpsLocation,
+                        imageUri = imageURI
+                    )
+                    db.petEntryDao().insert(newPetEntry)
+                }
                 requireActivity().onBackPressed()
             }
-
-            val summary = "Pet: $title\nDate: $date\nAddress: $address\nStatus: $status"
-            val shareIntent = Intent().apply {
-                action = Intent.ACTION_SEND
-                putExtra(Intent.EXTRA_TEXT, summary)
-                type = "text/plain"
-            }
-            startActivity(Intent.createChooser(shareIntent, "Share pet entry"))
         }
         binding.btnDate.setOnClickListener {
             val calendar = Calendar.getInstance()
@@ -194,6 +218,22 @@ class NewPetEntryFragment : Fragment() {
             } else {
                 Toast.makeText(requireContext(), "No GPS location available", Toast.LENGTH_SHORT)
                     .show()
+            }
+        }
+        binding.btnTakePhoto.setOnClickListener {
+            val photoFile =
+                File(requireContext().cacheDir, "pet_photo_${System.currentTimeMillis()}.jpg")
+            photoUri = FileProvider.getUriForFile(
+                requireContext(),
+                requireContext().packageName + ".provider",
+                photoFile
+            )
+            takePictureLauncher.launch(photoUri)
+        }
+        binding.imagePet.setOnClickListener {
+            photoUri?.let {
+                val dialog = ZoomImageDialogFragment.newInstance(it.toString())
+                dialog.show(parentFragmentManager, "zoomImage")
             }
         }
     }
@@ -250,8 +290,48 @@ class NewPetEntryFragment : Fragment() {
         menu.clear()
     }
 
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            android.R.id.home -> {
+                requireActivity().onBackPressed()
+                true
+            }
+
+            else -> super.onOptionsItemSelected(item)
+        }
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+}
+
+// DialogFragment for zooming image
+class ZoomImageDialogFragment : androidx.fragment.app.DialogFragment() {
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        val imageView = ImageView(requireContext())
+        val uri = arguments?.getString("imageUri")
+        imageView.layoutParams = ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
+        )
+        imageView.scaleType = ImageView.ScaleType.FIT_CENTER
+        if (uri != null) imageView.setImageURI(Uri.parse(uri))
+        return imageView
+    }
+
+    companion object {
+        fun newInstance(imageUri: String): ZoomImageDialogFragment {
+            val fragment = ZoomImageDialogFragment()
+            val args = Bundle()
+            args.putString("imageUri", imageUri)
+            fragment.arguments = args
+            return fragment
+        }
     }
 }
