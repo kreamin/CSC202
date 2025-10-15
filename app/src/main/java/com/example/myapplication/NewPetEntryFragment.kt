@@ -94,7 +94,7 @@ class NewPetEntryFragment : Fragment() {
                         speciesOptions.indexOf(it.species).coerceAtLeast(0)
                     )
                     binding.editBreed.setText(it.breed)
-                    binding.editColour.setText(it.colorMarkings)
+                    binding.editColour.setText(it.colourMarkings)
                     binding.spinnerStatus.setSelection(
                         statusOptions.indexOf(it.status).coerceAtLeast(0)
                     )
@@ -142,7 +142,7 @@ class NewPetEntryFragment : Fragment() {
                         address = address,
                         species = species,
                         breed = breed,
-                        colorMarkings = colour,
+                        colourMarkings = colour,
                         status = status,
                         GPSLocation = gpsLocation,
                         imageUri = imageURI
@@ -155,7 +155,7 @@ class NewPetEntryFragment : Fragment() {
                         address = address,
                         species = species,
                         breed = breed,
-                        colorMarkings = colour,
+                        colourMarkings = colour,
                         status = status,
                         GPSLocation = gpsLocation,
                         imageUri = imageURI
